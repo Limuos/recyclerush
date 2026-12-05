@@ -4,43 +4,143 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recycle Rush Scan</title>
+    <script>if (window.self === window.top) location.replace("index.html#scan");</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800;900&display=swap" rel="stylesheet">
     <style>
-        .embedded .tabbar { display: none; }
-        :root { --bg: #0c0b09; --card-2: #1f1c14; --line: #2b271c; --text: #f4efe2; --muted: #8d8672; --gold: #e8c34a; }
+        :root { --u: 1vw; --beige: #DBD8CC; --dark: #3B5A40; }
         * { box-sizing: border-box; }
-        body {
-            margin: 0; min-height: 100vh; color: var(--text);
-            background: radial-gradient(120% 60% at 50% 0%, #1d1a10 0%, var(--bg) 60%);
-            font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-            display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px;
+        [hidden] { display: none !important; }
+        html, body { margin: 0; background: var(--beige); }
+        body { font-family: "Exo 2", Arial, sans-serif; color: var(--dark); }
+        .page { padding: calc(var(--u) * 5.3) 0 calc(var(--u) * 8); }
+
+        /* viewfinder with corner brackets */
+        .frame { position: relative; width: calc(var(--u) * 92); height: calc(var(--u) * 92); margin: 0 auto; }
+        .c { position: absolute; width: calc(var(--u) * 27.8); height: calc(var(--u) * 27.8); border: 0 solid var(--dark); }
+        .tl { top: 0; left: 0; border-top-width: calc(var(--u) * 3.8); border-left-width: calc(var(--u) * 3.8); }
+        .tr { top: 0; right: 0; border-top-width: calc(var(--u) * 3.8); border-right-width: calc(var(--u) * 3.8); }
+        .bl { bottom: 0; left: 0; border-bottom-width: calc(var(--u) * 3.8); border-left-width: calc(var(--u) * 3.8); }
+        .br { bottom: 0; right: 0; border-bottom-width: calc(var(--u) * 3.8); border-right-width: calc(var(--u) * 3.8); }
+
+        .view {
+            position: absolute; inset: calc(var(--u) * 4.1); background: #fff; overflow: hidden;
+            border: 2px solid #cfcdc4; display: flex; align-items: center; justify-content: center;
         }
-        .icon { font-size: 54px; }
-        h1 { margin: 12px 0 6px; font-size: 26px; }
-        p { margin: 0; color: var(--muted); font-size: 14px; }
-        .badge { display: inline-block; margin-top: 14px; padding: 6px 14px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); color: var(--gold); font-size: 12px; }
-        .tabbar {
-            position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6px;
-            padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-            background: rgba(12, 11, 9, .92); border-top: 1px solid var(--line);
-        }
-        .tabbar a { flex: 1; max-width: 150px; text-align: center; padding: 10px 0; border-radius: 12px; color: var(--muted); text-decoration: none; font-size: 14px; }
-        .tabbar a.active { background: var(--card-2); color: var(--gold); }
+        video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .cam-msg { position: relative; padding: calc(var(--u) * 6); text-align: center; font-weight: 800; font-size: calc(var(--u) * 4.4); color: var(--dark); }
+
+        .hint { margin: calc(var(--u) * 9) calc(var(--u) * 4) 0; text-align: center; font-weight: 800; font-size: calc(var(--u) * 6.2); line-height: 1.15; }
     </style>
 </head>
 <body>
-    <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
+<main class="page">
 
-    <div>
-        <div class="icon">📷</div>
-        <h1>Scan</h1>
-        <p>Scan a trash can's QR tag to claim it.</p>
-        <span class="badge">Coming soon</span>
+    <div class="frame">
+        <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+        <div class="view">
+            <video id="video" playsinline muted></video>
+            <div id="camMsg" class="cam-msg">Camera is off</div>
+        </div>
     </div>
 
-    <nav class="tabbar">
-        <a href="map.html">Map</a>
-        <a href="scan.html" class="active">Scan</a>
-        <a href="account.html">Account</a>
-    </nav>
+    <p id="hint" class="hint">hold your phone steady</p>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script type="module">
+    import { findTrashCan, registerDeposit } from "./gameLogic.js";
+
+    const $ = id => document.getElementById(id);
+    const video = $("video");
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const DEFAULT_HINT = "hold your phone steady";
+
+    let stream = null;
+    let timer = null;
+    let busy = false;
+    let hintTimer = null;
+
+    function hint(text, resetAfter) {
+        $("hint").textContent = text;
+        clearTimeout(hintTimer);
+        if (resetAfter) hintTimer = setTimeout(() => { $("hint").textContent = DEFAULT_HINT; }, resetAfter);
+    }
+
+    async function startCamera() {
+        if (stream) return;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: "environment" } },
+                audio: false
+            });
+            video.srcObject = stream;
+            await video.play();
+            $("camMsg").hidden = true;
+            timer = setInterval(tick, 250);
+        } catch (e) {
+            stream = null;
+            $("camMsg").textContent = "Camera unavailable. Allow camera access to scan.";
+            $("camMsg").hidden = false;
+        }
+    }
+
+    function stopCamera() {
+        clearInterval(timer);
+        timer = null;
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        stream = null;
+        video.srcObject = null;
+        $("camMsg").textContent = "Camera is off";
+        $("camMsg").hidden = false;
+    }
+
+    function tick() {
+        if (busy || !video.videoWidth || video.readyState < 2) return;
+
+        const scale = Math.min(1, 480 / Math.max(video.videoWidth, video.videoHeight));
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const result = window.jsQR && jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+        if (result && result.data) handleScan(result.data);
+    }
+
+    async function handleScan(tag) {
+        busy = true;
+        try {
+            const code = localStorage.getItem("partyCode");
+            if (!code) {
+                hint("Join a game first!", 3000);
+            } else {
+                const can = await findTrashCan(code, tag);
+                if (!can) {
+                    hint("That can isn't part of your game.", 3000);
+                } else {
+                    await registerDeposit(code, can.id);
+                    hint("Scanned! +10 points", 3500);
+                }
+            }
+        } catch (e) {
+            hint(e.message, 4000);
+        }
+        // short pause so one scan isn't counted several times
+        setTimeout(() => { busy = false; }, 3000);
+    }
+
+    // The main page tells us when the Scan tab is open
+    window.addEventListener("message", e => {
+        if (e.origin !== location.origin || e.data?.type !== "tab") return;
+        if (e.data.tab === "scan") startCamera(); else stopCamera();
+    });
+
+    try { if (window.parent.currentTab === "scan") startCamera(); } catch (e) {}
+</script>
 </body>
 </html>

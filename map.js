@@ -2,8 +2,6 @@
 import { loginPlayer } from "./firebase.js";
 
 import {
-    createParty,
-    joinParty,
     listenToParty,
     startGame
 } from "./partyLogic.js";
@@ -69,30 +67,16 @@ async function runAction(action) {
 // Connect to Firebase
 runAction(async () => {
     playerId = await loginPlayer();
-    setStatus("Connected. Create or join a party.");
+    // Reconnect to the saved game (created or joined on the Account tab)
+    const saved = localStorage.getItem("partyCode");
+    if (saved) {
+        partyCode = saved;
+        connectToParty(saved);
+    } else {
+        setStatus("Create or join a game on the Account tab.");
+    }
 });
 
-
-// Create a party
-$("createParty").onclick = () => runAction(async () => {
-
-    const username = $("username").value;
-
-    partyCode = await createParty(username);
-
-    connectToParty(partyCode);
-});
-
-// Join a party
-$("joinParty").onclick = () => runAction(async () => {
-
-    const username = $("username").value;
-    const code = $("partyCode").value;
-
-    partyCode = await joinParty(code, username);
-
-    connectToParty(partyCode);
-});
 
 // Receive live party updates
 function connectToParty(code) {
@@ -101,7 +85,6 @@ function connectToParty(code) {
         unsubscribe();
     }
 
-    $("partyCode").value = code;
 
     let firstUpdate = true;
 
@@ -112,8 +95,7 @@ function connectToParty(code) {
         if (!party) return;
 
         $("partyInfo").textContent =
-            "Party: " + code +
-            " | Status: " + party.status;
+            "Game " + code + " · " + party.status;
 
         $("hostControls").hidden = !canEdit();
 
@@ -122,8 +104,6 @@ function connectToParty(code) {
         }
 
         renderMap();
-        renderLeaderboard();
-
         if (firstUpdate && party.gameArea) {
             map.fitBounds(areaCircle.getBounds());
         }
@@ -250,22 +230,18 @@ function renderMap() {
         let color = "#808080";
 
         if (can.owner === playerId) {
-            color = "#219653";
+            color = "#0a7a22";
         }
         else if (can.owner) {
-            color = "#d64545";
+            color = "#C00000";
         }
 
         const icon = L.divIcon({
             className: "trash-pin",
-            html: `
-                <div class="pin-circle"
-                     style="background:${color}">
-                    🗑️
-                </div>
-            `,
-            iconSize: [34, 34],
-            iconAnchor: [17, 17]
+            html: `<svg viewBox="0 0 32 36" style="fill:${color}"><use href="#trash"/></svg>`,
+            iconSize: [32, 36],
+            iconAnchor: [16, 18],
+            popupAnchor: [0, -20]
         });
 
         const marker = L.marker(
@@ -276,7 +252,11 @@ function renderMap() {
             }
         ).addTo(markers);
 
-        marker.bindPopup(createPopup(can));
+        marker.bindPopup(createPopup(can), {
+            className: can.owner === playerId ? "bubble-you"
+                     : can.owner ? "bubble-enemy" : "bubble-free",
+            closeButton: false
+        });
 
         // Save the new location after dragging
         marker.on("dragend", async () => {
@@ -311,23 +291,27 @@ function createPopup(can) {
 
     const container = document.createElement("div");
 
-    const ownerName =
-        party.players?.[can.owner]?.username
-        || "Unclaimed";
+    const line = (text, cls) => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        if (cls) p.className = cls;
+        return p;
+    };
 
-    const heading = document.createElement("h3");
-    heading.textContent = "Trash Can";
+    container.append(line("HP: " + (can.health || 0) + "/100", "hp"));
 
-    const owner = document.createElement("p");
-    owner.textContent = "Owner: " + ownerName;
+    if (can.owner) {
+        const name = can.owner === playerId
+            ? "you"
+            : (party.players?.[can.owner]?.username || "unknown");
+        container.append(line("Occupied by:"), line(name));
+    } else {
+        container.append(line("Unclaimed"));
+    }
 
-    const health = document.createElement("p");
-    health.textContent = "Health: " + can.health + "/100";
-
-    const tag = document.createElement("p");
-    tag.textContent = "QR Tag: " + (can.qrTag || "Not linked");
-
-    container.append(heading, owner, health, tag);
+    if (canEdit()) {
+        container.append(line("QR: " + (can.qrTag || "not linked")));
+    }
 
     if (canEdit()) {
 
@@ -376,36 +360,6 @@ function createPopup(can) {
 }
 
 
-// Display player scores
-function renderLeaderboard() {
-
-    const players = Object.entries(
-        party.players || {}
-    );
-
-    players.sort(
-        (a, b) => b[1].points - a[1].points
-    );
-
-    const container = $("players");
-
-    container.replaceChildren();
-
-    players.forEach(([id, player], index) => {
-
-        const row = document.createElement("p");
-
-        const you = id === playerId ? " (You)" : "";
-
-        row.textContent =
-            (index + 1) + ". " +
-            player.username + you +
-            " — " + player.points + " points";
-
-        container.appendChild(row);
-    });
-}
-
 // Start the game
 $("startGame").onclick = () => runAction(async () => {
 
@@ -418,3 +372,40 @@ $("startGame").onclick = () => runAction(async () => {
     setStatus("Game started!");
 });
 
+// Stop listening and clear the map when the player leaves a game
+function disconnectFromParty() {
+    if (unsubscribe) unsubscribe();
+    unsubscribe = null;
+    party = null;
+    partyCode = null;
+    mode = null;
+
+    if (areaCircle) {
+        map.removeLayer(areaCircle);
+        areaCircle = null;
+    }
+
+    markers.clearLayers();
+    $("hostControls").hidden = true;
+    $("partyInfo").textContent = "";
+    setStatus("Create or join a game on the Account tab.");
+}
+
+// The Account tab saves/clears the game code, so follow it
+window.addEventListener("storage", event => {
+    if (event.key !== "partyCode") return;
+
+    if (event.newValue) {
+        partyCode = event.newValue;
+        connectToParty(event.newValue);
+    } else {
+        disconnectFromParty();
+    }
+});
+
+// Re-measure the map whenever this tab is shown again
+window.addEventListener("message", event => {
+    if (event.origin === location.origin && event.data?.type === "tab") {
+        setTimeout(() => map.invalidateSize(), 50);
+    }
+});

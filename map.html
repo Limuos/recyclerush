@@ -1,58 +1,73 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recycle Rush Map</title>
+    <script>if (window.self === window.top) location.replace("index.html#map");</script>
 
-    <title>EcoClaim Map</title>
-
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800;900&family=Raleway:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="map.css">
 </head>
 
 <body>
+<main class="page">
 
-    <h1>EcoClaim</h1>
-
-    <section id="partyMenu">
-        <input id="username" placeholder="Nickname">
-        <input id="partyCode" placeholder="Party code">
-
-        <button id="createParty">Create party</button>
-        <button id="joinParty">Join party</button>
+    <!-- The map -->
+    <section class="map-card">
+        <div id="map"></div>
     </section>
 
-    <p id="status">Connecting...</p>
-    <p id="partyInfo"></p>
-
-    <section id="hostControls" hidden>
-
-        <label for="radius">Radius (metres):</label>
-
-        <input id="radius" type="number"
-               value="500" min="50" max="5000">
-
-        <button id="setArea">Set playing area</button>
-        <button id="addPin">Add trash can</button>
-        <button id="startGame">Start game</button>
-
+    <!-- Game info -->
+    <section class="card slim">
+        <p id="partyInfo" class="party-info"></p>
+        <p id="status" class="status">Connecting...</p>
     </section>
 
-    <div id="map"></div>
+    <!-- Host tools (only shown to the host before the game starts) -->
+    <section id="hostControls" class="card" hidden>
+        <h2>Host tools</h2>
+        <label for="radius">Radius (metres)</label>
+        <input id="radius" type="number" value="500" min="50" max="5000">
 
-    <section id="leaderboard">
-        <h2>Leaderboard</h2>
-        <div id="players"></div>
+        <div class="btn-row">
+            <button id="setArea">Set playing area</button>
+            <button id="addPin">Add trash can</button>
+            <button id="startGame">Start game</button>
+        </div>
     </section>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
-    </script>
+    <!-- Map key -->
+    <section class="card">
+        <h2>Map key</h2>
+        <div class="key">
+            <div><svg class="trash" viewBox="0 0 32 36" style="fill:#0a7a22"><use href="#trash"/></svg>Yours</div>
+            <div><svg class="trash" viewBox="0 0 32 36" style="fill:#C00000"><use href="#trash"/></svg>Rival's</div>
+            <div><svg class="trash" viewBox="0 0 32 36" style="fill:#808080"><use href="#trash"/></svg>Unclaimed</div>
+            <div><span class="ring"></span>Play area</div>
+        </div>
+    </section>
 
-    <script type="module" src="map.js"></script>
+    <!-- Shared trash can shape -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <g id="trash">
+                <path d="M12 2h8a1.5 1.5 0 0 1 1.5 1.5V7h-11V3.5A1.5 1.5 0 0 1 12 2z"/>
+                <rect x="3" y="7" width="26" height="5" rx="2"/>
+                <path d="M6 14h20l-1.8 18a2.5 2.5 0 0 1-2.5 2.2H10.3A2.5 2.5 0 0 1 7.8 32z"/>
+                <rect x="11" y="17" width="2" height="13" rx="1" fill="#fff"/>
+                <rect x="15" y="17" width="2" height="13" rx="1" fill="#fff"/>
+                <rect x="19" y="17" width="2" height="13" rx="1" fill="#fff"/>
+            </g>
+        </defs>
+    </svg>
 
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="map.js"></script>
 </body>
 </html>
