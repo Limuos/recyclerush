@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>EcoClaim Hardware Test</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f5f1;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        h1 {
+            color: #247a45;
+        }
+
+        #count {
+            font-size: 64px;
+            color: #247a45;
+            margin: 20px;
+        }
+
+        #status {
+            font-weight: bold;
+            color: #247a45;
+        }
+
+        .label {
+            color: #666;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>EcoClaim Hardware Test</h1>
+
+        <p>Device ID: TAG001</p>
+
+        <hr>
+
+        <p class="label">Total deposits</p>
+
+        <h2 id="count">--</h2>
+
+        <p id="online">Connecting...</p>
+
+        <p id="status">Connecting to Firebase...</p>
+
+        <p id="lastUpdate"></p>
+
+    </div>
+
+    <script type="module">
+
+        import {
+            db,
+            loginPlayer,
+            ref,
+            onValue
+        } from "./firebase.js";
+
+        let previousCount = null;
+
+        const countElement =
+            document.getElementById("count");
+
+        const onlineElement =
+            document.getElementById("online");
+
+        const statusElement =
+            document.getElementById("status");
+
+        const lastUpdateElement =
+            document.getElementById("lastUpdate");
+
+        try {
+
+            await loginPlayer();
+
+            const deviceRef = ref(
+                db,
+                "devices/TAG001"
+            );
+
+            onValue(deviceRef, snapshot => {
+
+                const data = snapshot.val();
+
+                if (!data) {
+
+                    statusElement.textContent =
+                        "Device not found in Firebase.";
+
+                    return;
+
+                }
+
+                const count = data.depositCount ?? 0;
+
+                countElement.textContent = count;
+
+                onlineElement.textContent =
+                    "Device online flag: " +
+                    (data.online ? "True" : "False");
+
+                if (previousCount === null) {
+
+                    statusElement.textContent =
+                        "Connected to Firebase!";
+
+                } else if (count > previousCount) {
+
+                    const difference =
+                        count - previousCount;
+
+                    statusElement.textContent =
+                        "New deposit detected! +" +
+                        difference;
+
+                    lastUpdateElement.textContent =
+                        "Received at: " +
+                        new Date().toLocaleTimeString();
+
+                } else if (count < previousCount) {
+
+                    statusElement.textContent =
+                        "Deposit counter was reset.";
+
+                }
+
+                previousCount = count;
+
+            }, error => {
+
+                statusElement.textContent =
+                    "Database error: " + error.message;
+
+            });
+
+        } catch (error) {
+
+            statusElement.textContent =
+                "Connection error: " + error.message;
+
+        }
+
+    </script>
+
+</body>
+
+</html>

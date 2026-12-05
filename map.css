@@ -1,115 +1,78 @@
-:root {
-    --bg: #0c0b09;
-    --card: #17150f;
-    --card-2: #1f1c14;
-    --line: #2b271c;
-    --text: #f4efe2;
-    --muted: #8d8672;
-    --gold: #e8c34a;
+
+* {
+    box-sizing: border-box;
 }
-
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-
-html, body { height: 100%; margin: 0; }
 
 body {
-    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    color: var(--text);
-    background: var(--bg);
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 16px;
+    background: #f5f7f5;
+    color: #222;
 }
 
-/* Full-screen map */
+h1 {
+    color: #246b45;
+}
+
 #map {
-    position: fixed;
-    inset: 0;
     width: 100%;
-    height: 100%;
+    height: 60vh;
+    min-height: 300px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
 }
 
-/* Floating UI sits above the map */
-.topbar, #status, #panel, .legend { position: fixed; z-index: 1000; }
-
-.topbar {
-    top: 12px; left: 12px; right: 12px;
-    display: flex; justify-content: space-between; align-items: center;
-    pointer-events: none;
+button {
+    background: #246b45;
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 4px;
 }
-.topbar > * { pointer-events: auto; }
 
-.brand {
-    display: flex; align-items: center; gap: 8px;
-    background: rgba(12, 11, 9, .88); backdrop-filter: blur(8px);
-    border: 1px solid var(--line); border-radius: 999px;
-    padding: 8px 16px; font-weight: 700; letter-spacing: .3px;
+button:hover {
+    background: #194c31;
 }
-.brand span { color: var(--gold); }
 
-.pill-btn {
-    background: rgba(12, 11, 9, .88); backdrop-filter: blur(8px);
-    color: var(--gold); border: 1px solid var(--line); border-radius: 999px;
-    padding: 9px 18px; font-size: 14px;
+input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    margin: 4px;
+    max-width: 100%;
+}
+
+#hostControls {
+    margin-bottom: 12px;
 }
 
 #status {
-    top: 62px; left: 12px; max-width: calc(100% - 24px);
-    margin: 0; padding: 6px 12px; border-radius: 999px;
-    background: rgba(12, 11, 9, .8); color: var(--text);
-    font-size: 12px;
+    font-weight: bold;
 }
 
-/* Game panel */
-#panel {
-    top: 100px; left: 12px; right: 12px; max-width: 360px;
-    background: rgba(23, 21, 15, .96); backdrop-filter: blur(10px);
-    border: 1px solid var(--line); border-radius: 16px; padding: 14px;
-}
-#partyInfo { margin: 0 0 8px; color: var(--gold); font-size: 13px; }
-#partyInfo:empty { display: none; }
-#hostControls { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
-
-input {
-    width: 100%; padding: 10px; border-radius: 10px;
-    background: var(--card-2); color: var(--text);
-    border: 1px solid var(--line); font-size: 15px;
+#leaderboard {
+    background: white;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 10px;
 }
 
-.btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-
-button {
-    font: inherit; cursor: pointer;
-    background: var(--gold); color: #1a1405; font-weight: 600;
-    border: none; padding: 9px 14px; border-radius: 10px;
+.trash-pin {
+    background: none;
+    border: none;
 }
-button:hover { filter: brightness(1.08); }
-.pill-btn:hover { filter: none; background: var(--card-2); }
-
-/* Legend */
-.legend {
-    left: 12px; bottom: 24px;
-    background: rgba(12, 11, 9, .88); backdrop-filter: blur(8px);
-    border: 1px solid var(--line); border-radius: 12px;
-    padding: 8px 12px; font-size: 12px; display: grid; gap: 4px;
-}
-.legend div { display: flex; align-items: center; gap: 8px; }
-.swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-.swatch.ring { background: rgba(52, 120, 197, .15); border: 2px solid #3478c5; }
-
-/* Move Leaflet zoom buttons to the bottom right */
-.leaflet-top.leaflet-left { top: auto; bottom: 44px; left: auto; right: 0; }
-
-/* Trash can pins (unchanged) */
-.trash-pin { background: none; border: none; }
 
 .pin-circle {
-    width: 34px; height: 34px;
-    border: 2px solid white; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 2px 5px #0005; font-size: 17px;
+    width: 34px;
+    height: 34px;
+    border: 2px solid white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px #0005;
+    font-size: 17px;
 }
-
-/* Popups keep a light look so they read well over the map */
-.leaflet-popup-content h3 { margin: 0 0 6px; }
-.leaflet-popup-content p { margin: 4px 0; }
-.leaflet-popup-content button { margin: 6px 6px 0 0; padding: 6px 10px; font-size: 13px; }

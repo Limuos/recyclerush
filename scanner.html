@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoClaim - Scanner</title>
+
+    <link rel="stylesheet" href="scanner.css">
+
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+    <h1>EcoClaim Scanner</h1>
+
+    <section>
+        <h2>Connect to Party</h2>
+
+        <input id="username" placeholder="Username">
+        <input id="partyCode" placeholder="Party code" maxlength="6">
+
+        <button id="joinParty">Connect</button>
+
+        <p id="partyInfo">Not connected to a party</p>
+    </section>
+
+    <section>
+        <h2>QR Code Generator</h2>
+
+        <input id="qrTag" placeholder="TAG001">
+        <button id="generateQR">Generate QR Code</button>
+
+        <div id="qrcode"></div>
+    </section>
+
+    <section>
+        <h2>Scan Trash Can</h2>
+
+        <button id="startScanner">Start Camera</button>
+        <button id="stopScanner">Stop Camera</button>
+
+        <div id="reader"></div>
+
+        <h3>Manual Testing</h3>
+
+        <input id="manualTag" placeholder="Enter QR ID">
+        <button id="findTag">Find Trash Can</button>
+    </section>
+
+    <section id="trashCanInfo" hidden>
+        <h2>Trash Can Detected</h2>
+
+        <p id="detectedTag"></p>
+        <p id="owner"></p>
+        <p id="health"></p>
+
+        <button id="deposit">Simulate Deposit</button>
+    </section>
+
+    <p id="status">Connecting to Firebase...</p>
+
+    <a href="map.html">Return to Map</a>
+
+    <script type="module" src="scanner.js"></script>
+
+</body>
+</html>

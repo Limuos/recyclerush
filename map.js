@@ -1,6 +1,5 @@
 
 import { loginPlayer } from "./firebase.js";
-import { getUsername } from "./identity.js";
 
 import {
     createParty,
@@ -47,9 +46,6 @@ let mode = null;
 // HTML elements
 const $ = id => document.getElementById(id);
 
-// Use the generated name (colour + animal + number)
-$("username").value = getUsername();
-
 function setStatus(message) {
     $("status").textContent = message;
 }
@@ -73,15 +69,7 @@ async function runAction(action) {
 // Connect to Firebase
 runAction(async () => {
     playerId = await loginPlayer();
-    // Reconnect to the saved group (e.g. joined on the Account tab)
-    const saved = localStorage.getItem("partyCode");
-    if (saved) {
-        partyCode = saved;
-        connectToParty(saved);
-    } else {
-        setStatus("Connected. Create or join a party.");
-        document.getElementById("panel").hidden = false;
-    }
+    setStatus("Connected. Create or join a party.");
 });
 
 
@@ -114,9 +102,6 @@ function connectToParty(code) {
     }
 
     $("partyCode").value = code;
-
-    // Remember the group so the Account tab (account.html) can load it
-    localStorage.setItem("partyCode", code);
 
     let firstUpdate = true;
 
