@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>EcoClaim Map</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet" href="map.css">
+</head>
+
+<body>
+
+    <h1>EcoClaim</h1>
+
+    <section id="partyMenu">
+        <input id="username" placeholder="Nickname">
+        <input id="partyCode" placeholder="Party code">
+
+        <button id="createParty">Create party</button>
+        <button id="joinParty">Join party</button>
+    </section>
+
+    <p id="status">Connecting...</p>
+    <p id="partyInfo"></p>
+
+    <section id="hostControls" hidden>
+
+        <label for="radius">Radius (metres):</label>
+
+        <input id="radius" type="number"
+               value="500" min="50" max="5000">
+
+        <button id="setArea">Set playing area</button>
+        <button id="addPin">Add trash can</button>
+        <button id="startGame">Start game</button>
+
+    </section>
+
+    <div id="map"></div>
+
+    <section id="leaderboard">
+        <h2>Leaderboard</h2>
+        <div id="players"></div>
+    </section>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+    <script type="module" src="map.js"></script>
+
+</body>
+</html>
