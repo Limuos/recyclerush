@@ -103,6 +103,9 @@ function connectToParty(code) {
 
     $("partyCode").value = code;
 
+    // Remember the group so the Group tab (account.html) can load it
+    localStorage.setItem("partyCode", code);
+
     let firstUpdate = true;
 
     unsubscribe = listenToParty(code, data => {
