@@ -40,6 +40,13 @@
         </div>
     </section>
 
+    <!-- QR codes for each trash can (host only) -->
+    <section id="qrCard" class="card" hidden>
+        <h2>Can QR codes</h2>
+        <p class="note">Tap a code to download it, then print it and stick it on the can.</p>
+        <div id="qrGrid" class="qr-grid"></div>
+    </section>
+
     <!-- Map key -->
     <section class="card">
         <h2>Map key</h2>
@@ -68,6 +75,7 @@
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script type="module" src="map.js"></script>
 </body>
 </html>
