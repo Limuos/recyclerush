@@ -218,73 +218,7 @@ function nextTag() {
     return PRESET_TAGS.find(t => !used.includes(t)) || null;
 }
 
-// Turn a tag into a QR code image (PNG data URL). The QR holds the tag text,
-// which is exactly what the Scan tab looks up.
-function makeQrPng(text) {
-    const qr = qrcode(0, "M");
-    qr.addData(text);
-    qr.make();
-
-    const count = qr.getModuleCount();
-    const cell = 10, margin = 4;
-    const size = (count + margin * 2) * cell;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext("2d");
-
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = "#000";
-
-    for (let r = 0; r < count; r++) {
-        for (let c = 0; c < count; c++) {
-            if (qr.isDark(r, c)) {
-                ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
-            }
-        }
-    }
-
-    return canvas.toDataURL("image/png");
-}
-
-// Host-only list of every can's QR code, ready to download and print
-function renderQrCodes() {
-
-    const grid = $("qrGrid");
-    grid.replaceChildren();
-
-    const isHost = party && party.hostId === playerId;
-
-    const cans = Object.values(party?.trashCans || {})
-        .filter(c => c.qrTag)
-        .sort((a, b) => a.qrTag.localeCompare(b.qrTag));
-
-    $("qrCard").hidden = !(isHost && cans.length);
-    if ($("qrCard").hidden) return;
-
-    cans.forEach(can => {
-
-        const link = document.createElement("a");
-        link.href = makeQrPng(can.qrTag);
-        link.download = can.qrTag + ".png";
-        link.className = "qr-item";
-
-        const img = document.createElement("img");
-        img.src = link.href;
-        img.alt = "QR code for " + can.qrTag;
-
-        const label = document.createElement("span");
-        label.textContent = can.qrTag;
-
-        link.append(img, label);
-        grid.append(link);
-    });
-}
-
 function renderMap() {
-
-    renderQrCodes();
 
 
     // Remove the old circle
@@ -479,7 +413,6 @@ function disconnectFromParty() {
 
     markers.clearLayers();
     $("hostControls").hidden = true;
-    $("qrCard").hidden = true;
     $("partyInfo").textContent = "";
     setStatus("Create or join a game on the Account tab.");
 }
