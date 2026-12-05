@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>EcoClaim</title>
+    <style>
+        html, body { height: 100%; margin: 0; background: #0c0b09; }
+        body { display: flex; flex-direction: column; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+        #frames { flex: 1; position: relative; min-height: 0; }
+        iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #f5f7f5; display: none; }
+        iframe.active { display: block; }
+        nav {
+            display: flex; gap: 6px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+            background: #0c0b09; border-top: 1px solid #2b271c;
+        }
+        nav button {
+            flex: 1; padding: 10px 0; border: 0; border-radius: 12px; background: transparent;
+            color: #8d8672; font: inherit; font-size: 14px; cursor: pointer;
+        }
+        nav button.active { background: #1f1c14; color: #e8c34a; }
+        nav button:disabled { opacity: .4; cursor: default; }
+    </style>
+</head>
+<body>
+
+    <div id="frames">
+        <iframe id="frame-map" data-src="map.html" title="Map"></iframe>
+        <iframe id="frame-group" data-src="account.html" data-reload title="Group"></iframe>
+        <!-- Tab 3 goes here once we have its files:
+        <iframe id="frame-tab3" data-src="tab3.html" title="Tab 3"></iframe> -->
+    </div>
+
+    <nav id="tabs">
+        <button data-tab="map">Map</button>
+        <button data-tab="group">Group</button>
+        <button data-tab="tab3" disabled>Tab 3</button>
+    </nav>
+
+    <script>
+        const buttons = document.querySelectorAll("#tabs button");
+
+        function show(tab) {
+            const target = document.getElementById("frame-" + tab);
+            if (!target) return;
+
+            document.querySelectorAll("iframe").forEach(f => f.classList.toggle("active", f === target));
+            buttons.forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+
+            // Load each tab the first time it's opened (the map needs to be visible to size itself).
+            // Tabs marked data-reload refresh every time, so they pick up a newly joined group.
+            if (!target.src || target.hasAttribute("data-reload")) {
+                target.src = target.dataset.src;
+            }
+            history.replaceState(null, "", "#" + tab);
+        }
+
+        buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+
+        const start = location.hash.slice(1);
+        show(document.getElementById("frame-" + start) ? start : "map");
+    </script>
+
+</body>
+</html>

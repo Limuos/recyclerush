@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EcoClaim Group</title>
     <style>
+.embedded .tabbar { display: none; }
+.embedded body { padding-bottom: 16px; }
 :root {
     --bg: #0c0b09;
     --card: #17150f;
@@ -157,6 +159,7 @@ button.ghost {
 </style>
 </head>
 <body>
+    <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 
     <main class="app">
 
