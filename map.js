@@ -136,6 +136,11 @@ $("addPin").onclick = () => {
         return;
     }
 
+    if (!nextTag()) {
+        setStatus("Maximum of " + PRESET_TAGS.length + " trash cans reached.");
+        return;
+    }
+
     mode = "pin";
 
     setStatus("Click the map to place a trash can.");
@@ -184,10 +189,17 @@ map.on("click", event => runAction(async () => {
             return;
         }
 
+        const tag = nextTag();
+
+        if (!tag) {
+            mode = null;
+            setStatus("Maximum of " + PRESET_TAGS.length + " trash cans reached.");
+            return;
+        }
+
         const id = await addTrashCan(partyCode, lat, lng);
 
-        // Give the new can the next free tag (TAG001, TAG002, ...)
-        const tag = nextTag();
+        // Give the new can the next free preset tag (TAG001, TAG002, TAG003)
         await linkQRTag(partyCode, id, tag);
 
         mode = null;
@@ -197,15 +209,13 @@ map.on("click", event => runAction(async () => {
 }));
 
 
-// Next unused tag name, e.g. TAG004
-function nextTag() {
-    const used = Object.values(party?.trashCans || {})
-        .map(c => /^TAG(\d+)$/.exec(c.qrTag || ""))
-        .filter(Boolean)
-        .map(m => Number(m[1]));
+// The game uses three trash cans, each with a predetermined QR tag
+const PRESET_TAGS = ["TAG001", "TAG002", "TAG003"];
 
-    const next = (used.length ? Math.max(...used) : 0) + 1;
-    return "TAG" + String(next).padStart(3, "0");
+// First preset tag not already used by a can (null if all three are taken)
+function nextTag() {
+    const used = Object.values(party?.trashCans || {}).map(c => c.qrTag);
+    return PRESET_TAGS.find(t => !used.includes(t)) || null;
 }
 
 // Turn a tag into a QR code image (PNG data URL). The QR holds the tag text,
