@@ -1,57 +1,74 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recycle Rush Map</title>
 
-    <title>EcoClaim Map</title>
-
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="map.css">
 </head>
 
 <body>
 
-    <h1>EcoClaim</h1>
-
-    <section id="partyMenu">
-        <input id="username" placeholder="Nickname">
-        <input id="partyCode" placeholder="Party code">
-
-        <button id="createParty">Create party</button>
-        <button id="joinParty">Join party</button>
-    </section>
-
-    <p id="status">Connecting...</p>
-    <p id="partyInfo"></p>
-
-    <section id="hostControls" hidden>
-
-        <label for="radius">Radius (metres):</label>
-
-        <input id="radius" type="number"
-               value="500" min="50" max="5000">
-
-        <button id="setArea">Set playing area</button>
-        <button id="addPin">Add trash can</button>
-        <button id="startGame">Start game</button>
-
-    </section>
-
+    <!-- The map fills the whole screen -->
     <div id="map"></div>
 
-    <section id="leaderboard">
-        <h2>Leaderboard</h2>
+    <!-- Top bar -->
+    <header class="topbar">
+        <div class="brand">♻️ <span>Recycle Rush</span></div>
+        <button id="menuToggle" class="pill-btn">Game</button>
+    </header>
+
+    <p id="status">Connecting...</p>
+
+    <!-- Game panel (create / join / host tools) -->
+    <aside id="panel" hidden>
+        <p id="partyInfo"></p>
+
+        <section id="partyMenu">
+            <!-- Nickname is the generated name from the Account tab -->
+            <input id="username" type="hidden">
+            <input id="partyCode" placeholder="Party code" maxlength="6">
+
+            <div class="btn-row">
+                <button id="createParty">Create party</button>
+                <button id="joinParty">Join party</button>
+            </div>
+        </section>
+
+        <section id="hostControls" hidden>
+            <label for="radius">Radius (metres)</label>
+            <input id="radius" type="number" value="500" min="50" max="5000">
+
+            <div class="btn-row">
+                <button id="setArea">Set playing area</button>
+                <button id="addPin">Add trash can</button>
+                <button id="startGame">Start game</button>
+            </div>
+        </section>
+    </aside>
+
+    <!-- Legend -->
+    <div class="legend">
+        <div><span class="swatch" style="background:#219653"></span>Yours</div>
+        <div><span class="swatch" style="background:#d64545"></span>Rival</div>
+        <div><span class="swatch" style="background:#808080"></span>Unclaimed</div>
+        <div><span class="swatch ring"></span>Play area</div>
+    </div>
+
+    <!-- Kept for map.js; the real leaderboard lives on the Account tab -->
+    <section id="leaderboard" hidden>
         <div id="players"></div>
     </section>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.getElementById("menuToggle").onclick = () => {
+            const p = document.getElementById("panel");
+            p.hidden = !p.hidden;
+        };
     </script>
-
     <script type="module" src="map.js"></script>
 
 </body>

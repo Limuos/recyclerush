@@ -3,160 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoClaim Group</title>
+    <title>Recycle Rush Account</title>
     <style>
-.embedded .tabbar { display: none; }
-.embedded body { padding-bottom: 16px; }
-:root {
-    --bg: #0c0b09;
-    --card: #17150f;
-    --card-2: #1f1c14;
-    --line: #2b271c;
-    --text: #f4efe2;
-    --muted: #8d8672;
-    --gold: #e8c34a;
-    --gold-soft: #f3dc8a;
-    --green: #4ec27f;
-    --red: #e0605a;
-}
+        .embedded .tabbar { display: none; }
+        .embedded body { padding-bottom: 16px; }
 
-* { box-sizing: border-box; }
+        :root {
+            --bg: #0c0b09; --card: #17150f; --card-2: #1f1c14; --line: #2b271c;
+            --text: #f4efe2; --muted: #8d8672; --gold: #e8c34a; --gold-soft: #f3dc8a; --green: #4ec27f;
+        }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
 
-body {
-    margin: 0;
-    background: radial-gradient(120% 60% at 50% 0%, #1d1a10 0%, var(--bg) 60%);
-    color: var(--text);
-    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    min-height: 100vh;
-    padding: 0 0 84px;
-}
+        body {
+            margin: 0; min-height: 100vh; padding: 0 0 84px; color: var(--text);
+            background: radial-gradient(120% 60% at 50% 0%, #1d1a10 0%, var(--bg) 60%);
+            font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+        .app { max-width: 480px; margin: 0 auto; padding: 20px 16px; }
+        .top { text-align: center; margin-bottom: 18px; }
+        h1 { margin: 8px 0 4px; font-size: 26px; font-weight: 600; }
+        h2 { margin: 0; font-size: 16px; font-weight: 600; }
+        .status { margin: 0; color: var(--muted); font-size: 13px; min-height: 18px; }
+        .muted { color: var(--muted); font-size: 13px; }
 
-.app { max-width: 480px; margin: 0 auto; padding: 20px 16px; }
+        .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+        .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 
-.top { text-align: center; margin-bottom: 18px; }
-h1 { margin: 8px 0 4px; font-size: 26px; font-weight: 600; letter-spacing: .3px; }
-h2 { margin: 0; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.status { margin: 0; color: var(--muted); font-size: 13px; min-height: 18px; }
-.muted { color: var(--muted); }
-.small { font-size: 12px; }
+        /* profile */
+        .profile { display: flex; align-items: center; gap: 14px; }
+        .avatar {
+            width: 56px; height: 56px; border-radius: 50%; background: var(--gold); color: #151108;
+            display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; flex: none;
+        }
+        .label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+        .username { font-size: 20px; font-weight: 600; color: var(--gold-soft); word-break: break-all; }
 
-.card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 16px;
-    margin-bottom: 14px;
-}
-.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        input {
+            width: 100%; background: var(--card-2); border: 1px solid var(--line); color: var(--text);
+            border-radius: 10px; padding: 12px; margin: 10px 0 0; font-size: 15px; text-transform: uppercase; letter-spacing: 2px;
+        }
+        button { font: inherit; cursor: pointer; border: none; }
+        button.primary { width: 100%; margin-top: 10px; padding: 12px; background: var(--gold); color: #1a1405; font-weight: 600; border-radius: 10px; }
+        button.ghost { background: var(--card-2); color: var(--gold-soft); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 12px; }
 
-/* join form */
-input {
-    width: 100%;
-    background: var(--card-2);
-    border: 1px solid var(--line);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 12px;
-    margin: 6px 0;
-    font-size: 15px;
-}
-button { font: inherit; cursor: pointer; border: none; }
-button.primary {
-    width: 100%; margin-top: 8px; padding: 12px;
-    background: var(--gold); color: #1a1405; font-weight: 600; border-radius: 10px;
-}
-button.ghost {
-    background: var(--card-2); color: var(--gold-soft);
-    border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 12px;
-}
+        /* group summary */
+        .summary-top { display: flex; justify-content: space-between; align-items: center; }
+        .code { font-size: 26px; letter-spacing: 4px; color: var(--gold); font-family: ui-monospace, Menlo, monospace; }
+        .pill { padding: 5px 12px; border-radius: 999px; font-size: 12px; text-transform: capitalize; background: var(--card-2); border: 1px solid var(--line); color: var(--muted); }
+        .pill.playing { color: #0d2417; background: var(--green); border-color: var(--green); }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+        .stats div { background: var(--card-2); border-radius: 12px; padding: 10px 4px; text-align: center; }
+        .stats strong { display: block; font-size: 18px; }
+        .stats span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
 
-/* summary */
-.summary-top { display: flex; justify-content: space-between; align-items: center; }
-.label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
-.code { font-size: 26px; letter-spacing: 4px; color: var(--gold); font-family: ui-monospace, Menlo, monospace; }
-.pill {
-    padding: 5px 12px; border-radius: 999px; font-size: 12px; text-transform: capitalize;
-    background: var(--card-2); border: 1px solid var(--line); color: var(--muted);
-}
-.pill.playing { color: #0d2417; background: var(--green); border-color: var(--green); }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
-.stats div { background: var(--card-2); border-radius: 12px; padding: 10px 4px; text-align: center; }
-.stats strong { display: block; font-size: 18px; }
-.stats span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+        /* leaderboard placeholder (replace with the Figma design) */
+        #leaderboardSlot {
+            min-height: 260px; border: 2px dashed var(--line); border-radius: 14px;
+            display: flex; align-items: center; justify-content: center; text-align: center;
+            color: var(--muted); font-size: 13px; padding: 16px;
+        }
 
-/* podium */
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); }
-.podium { display: flex; justify-content: space-around; gap: 8px; }
-.pod { text-align: center; flex: 1; min-width: 0; }
-.avatar {
-    width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 6px;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 20px; color: #151108; position: relative;
-}
-.pod.first .avatar { width: 62px; height: 62px; font-size: 24px; box-shadow: 0 0 0 3px var(--gold); }
-.avatar .badge {
-    position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%;
-    background: var(--card); border: 1px solid var(--line); color: var(--text);
-    font-size: 11px; display: flex; align-items: center; justify-content: center;
-}
-.pod .name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pod .pts { font-size: 12px; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
-
-/* leaderboard rows */
-.rows { display: flex; flex-direction: column; gap: 4px; }
-.row {
-    display: grid; grid-template-columns: 22px 38px 1fr auto; gap: 10px; align-items: center;
-    padding: 10px 6px; border-radius: 12px;
-}
-.row.me { background: var(--card-2); }
-.rank { color: var(--muted); font-size: 13px; text-align: center; }
-.row .avatar { width: 38px; height: 38px; font-size: 15px; margin: 0; }
-.who { min-width: 0; }
-.who-name { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-.who-name span.n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tag {
-    font-size: 10px; padding: 2px 6px; border-radius: 6px;
-    background: #2e2a1b; color: var(--gold-soft); flex: none;
-}
-.bar { display: flex; gap: 3px; margin-top: 6px; height: 4px; }
-.bar i { flex: 1; border-radius: 2px; max-width: 28px; }
-.bar.empty { background: var(--line); border-radius: 2px; }
-.score { text-align: right; font-variant-numeric: tabular-nums; }
-.score strong { display: block; font-size: 15px; }
-.score span { font-size: 11px; color: var(--muted); }
-
-/* cans */
-.cans { display: flex; flex-direction: column; gap: 8px; }
-.can {
-    display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center;
-    background: var(--card-2); border-radius: 12px; padding: 10px;
-}
-.can-icon {
-    width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-    background: #2a2618; font-size: 18px;
-}
-.can-title { font-size: 14px; }
-.can-owner { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-.mini { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
-.hp { width: 88px; }
-.hp-text { font-size: 11px; color: var(--muted); text-align: right; margin-bottom: 4px; }
-.hp-track { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.hp-fill { height: 100%; border-radius: 3px; }
-.empty-msg { color: var(--muted); font-size: 13px; text-align: center; padding: 10px; }
-
-/* tab bar */
-.tabbar {
-    position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6px;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-    background: rgba(12, 11, 9, .92); backdrop-filter: blur(10px); border-top: 1px solid var(--line);
-}
-.tabbar a {
-    flex: 1; max-width: 150px; text-align: center; padding: 10px 0; border-radius: 12px;
-    color: var(--muted); text-decoration: none; font-size: 14px;
-}
-.tabbar a.active { background: var(--card-2); color: var(--gold); }
-.tabbar a.disabled { opacity: .4; pointer-events: none; }
-</style>
+        .tabbar {
+            position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6px;
+            padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+            background: rgba(12, 11, 9, .92); backdrop-filter: blur(10px); border-top: 1px solid var(--line);
+        }
+        .tabbar a { flex: 1; max-width: 150px; text-align: center; padding: 10px 0; border-radius: 12px; color: var(--muted); text-decoration: none; font-size: 14px; }
+        .tabbar a.active { background: var(--card-2); color: var(--gold); }
+    </style>
 </head>
 <body>
     <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
@@ -164,23 +79,31 @@ button.ghost {
     <main class="app">
 
         <header class="top">
-            <h1>Your Group</h1>
+            <h1>Account</h1>
             <p id="status" class="status">Connecting...</p>
         </header>
 
-        <!-- Shown when no party is joined yet -->
+        <!-- Your generated name -->
+        <section class="card profile">
+            <div id="avatar" class="avatar">?</div>
+            <div>
+                <span class="label">Your name</span>
+                <div id="username" class="username"></div>
+            </div>
+        </section>
+
+        <!-- Shown when you haven't joined a group yet -->
         <section id="joinCard" class="card" hidden>
             <h2>Join a group</h2>
             <p class="muted">Enter the invite code your host shared.</p>
-            <input id="username" placeholder="Nickname" maxlength="30">
-            <input id="partyCode" placeholder="Party code" maxlength="6">
+            <input id="partyCode" placeholder="PARTY CODE" maxlength="6">
             <button id="joinParty" class="primary">Join group</button>
         </section>
 
         <div id="groupView" hidden>
 
-            <!-- Group summary -->
-            <section class="card summary">
+            <!-- Group info -->
+            <section class="card">
                 <div class="summary-top">
                     <div>
                         <span class="label">Invite code</span>
@@ -194,32 +117,18 @@ button.ghost {
                     <div><strong id="statClaimed">0</strong><span>Claimed</span></div>
                     <div><strong id="statPoints">0</strong><span>Total pts</span></div>
                 </div>
-            </section>
-
-            <!-- Top players -->
-            <section class="card">
-                <div class="card-head">
-                    <h2><span class="dot"></span>Top cleaners</h2>
-                    <span id="hostText" class="muted small"></span>
-                </div>
-                <div id="podium" class="podium"></div>
-            </section>
-
-            <!-- Leaderboard -->
-            <section class="card">
-                <div class="card-head">
-                    <h2>Leaderboard</h2>
+                <div class="card-head" style="margin:14px 0 0">
+                    <span id="hostText" class="muted"></span>
                     <button id="copyCode" class="ghost">Copy invite</button>
                 </div>
-                <div id="players" class="rows"></div>
             </section>
 
-            <!-- Trash can ownership -->
+            <!-- LEADERBOARD SPACE: to be built from the Figma design.
+                 Each person in the group: standing (left), name, then points.
+                 Data is ready in renderLeaderboard() below. -->
             <section class="card">
-                <div class="card-head">
-                    <h2>Trash can ownership</h2>
-                </div>
-                <div id="cans" class="cans"></div>
+                <div class="card-head"><h2>Leaderboard</h2></div>
+                <div id="leaderboardSlot">Leaderboard design goes here</div>
             </section>
 
         </div>
@@ -228,201 +137,113 @@ button.ghost {
 
     <nav class="tabbar">
         <a href="map.html">Map</a>
-        <a href="account.html" class="active">Group</a>
-        <a href="#" class="disabled">Tab 3</a>
+        <a href="scan.html">Scan</a>
+        <a href="account.html" class="active">Account</a>
     </nav>
 
     <script type="module">
-import { loginPlayer } from "./firebase.js";
-import { joinParty, listenToParty } from "./partyLogic.js";
+        import { loginPlayer } from "./firebase.js";
+        import { joinParty, listenToParty } from "./partyLogic.js";
+        import { getUsername } from "./identity.js";
 
-const $ = id => document.getElementById(id);
-const COLORS = ["#e8c34a", "#4ec27f", "#6fa8e8", "#e08a5a", "#b48ae0", "#e06a9a", "#5ad1d1", "#a3b84a"];
+        const $ = id => document.getElementById(id);
+        let playerId = null;
+        let unsubscribe = null;
 
-let playerId = null;
-let unsubscribe = null;
+        const username = getUsername();
+        $("username").textContent = username;
+        $("avatar").textContent = username.charAt(0).toUpperCase();
 
-function setStatus(msg) { $("status").textContent = msg; }
+        function setStatus(msg) { $("status").textContent = msg; }
 
-function el(tag, cls, text) {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-}
-
-function initial(name) { return (name || "?").trim().charAt(0).toUpperCase(); }
-
-function healthColor(h) {
-    return h > 60 ? "#4ec27f" : h > 30 ? "#e8c34a" : "#e0605a";
-}
-
-// Build per-player stats from the party data
-function buildStandings(party) {
-    const players = Object.entries(party.players || {}).map(([id, p], i) => ({
-        id, name: p.username, points: p.points || 0, cans: []
-    }));
-
-    // stable colour per player (same order for everyone)
-    [...players].sort((a, b) => a.id.localeCompare(b.id))
-        .forEach((p, i) => { p.color = COLORS[i % COLORS.length]; });
-
-    const byId = Object.fromEntries(players.map(p => [p.id, p]));
-    const cans = Object.values(party.trashCans || {});
-    cans.forEach(c => { if (c.owner && byId[c.owner]) byId[c.owner].cans.push(c); });
-
-    players.sort((a, b) => b.points - a.points || b.cans.length - a.cans.length);
-    return { players, byId, cans };
-}
-
-function avatar(p, badgeText) {
-    const a = el("div", "avatar", initial(p.name));
-    a.style.background = p.color;
-    if (badgeText) a.append(el("span", "badge", badgeText));
-    return a;
-}
-
-function render(party) {
-    const { players, byId, cans } = buildStandings(party);
-    const claimed = cans.filter(c => c.owner).length;
-    const total = players.reduce((s, p) => s + p.points, 0);
-
-    $("codeText").textContent = $("partyCode").value.toUpperCase() || "------";
-    $("statusPill").textContent = party.status;
-    $("statusPill").classList.toggle("playing", party.status === "playing");
-    $("statPlayers").textContent = players.length;
-    $("statCans").textContent = cans.length;
-    $("statClaimed").textContent = claimed;
-    $("statPoints").textContent = total;
-    $("hostText").textContent = "Host: " + (party.players?.[party.hostId]?.username || "?");
-
-    // Top 3
-    const podium = $("podium");
-    podium.replaceChildren();
-    const order = players.slice(0, 3);
-    // show 2nd, 1st, 3rd like a podium
-    const display = order.length === 3 ? [order[1], order[0], order[2]] : order;
-    display.forEach(p => {
-        const rank = players.indexOf(p) + 1;
-        const d = el("div", "pod" + (rank === 1 ? " first" : ""));
-        d.append(avatar(p, "#" + rank), el("div", "name", p.name), el("div", "pts", p.points + " pts"));
-        podium.append(d);
-    });
-
-    // Leaderboard
-    const rows = $("players");
-    rows.replaceChildren();
-    players.forEach((p, i) => {
-        const row = el("div", "row" + (p.id === playerId ? " me" : ""));
-        const who = el("div", "who");
-        const nm = el("div", "who-name");
-        nm.append(el("span", "n", p.name));
-        if (p.id === playerId) nm.append(el("span", "tag", "You"));
-        if (p.id === party.hostId) nm.append(el("span", "tag", "Host"));
-        who.append(nm);
-
-        // one bar segment per owned can, brighter = healthier
-        const bar = el("div", "bar" + (p.cans.length ? "" : " empty"));
-        p.cans.forEach(c => {
-            const seg = document.createElement("i");
-            seg.style.background = p.color;
-            seg.style.opacity = 0.35 + 0.65 * Math.min(1, Math.max(0, c.health) / 100);
-            bar.append(seg);
-        });
-        who.append(bar);
-
-        const score = el("div", "score");
-        score.append(el("strong", "", p.points + " pts"),
-            el("span", "", p.cans.length + (p.cans.length === 1 ? " can" : " cans")));
-
-        row.append(el("div", "rank", i + 1), avatar(p), who, score);
-        rows.append(row);
-    });
-
-    // Trash can ownership
-    const list = $("cans");
-    list.replaceChildren();
-    if (!cans.length) {
-        list.append(el("div", "empty-msg", "No trash cans placed yet."));
-    }
-    cans.sort((a, b) => (b.health || 0) - (a.health || 0)).forEach((c, i) => {
-        const owner = byId[c.owner];
-        const item = el("div", "can");
-        item.append(el("div", "can-icon", "🗑️"));
-
-        const mid = el("div");
-        mid.append(el("div", "can-title", c.qrTag ? "Can " + c.qrTag : "Can #" + (i + 1)));
-        const ow = el("div", "can-owner");
-        const dot = el("span", "mini");
-        dot.style.background = owner ? owner.color : "#555";
-        ow.append(dot, document.createTextNode(owner ? owner.name : "Unclaimed"));
-        mid.append(ow);
-
-        const hp = el("div", "hp");
-        hp.append(el("div", "hp-text", (c.health || 0) + "/100"));
-        const track = el("div", "hp-track");
-        const fill = el("div", "hp-fill");
-        fill.style.width = Math.max(0, Math.min(100, c.health || 0)) + "%";
-        fill.style.background = healthColor(c.health || 0);
-        track.append(fill);
-        hp.append(track);
-
-        item.append(mid, hp);
-        list.append(item);
-    });
-}
-
-function connect(code) {
-    if (unsubscribe) unsubscribe();
-    $("partyCode").value = code;
-    unsubscribe = listenToParty(code, party => {
-        if (!party) {
-            setStatus("Group not found.");
-            $("joinCard").hidden = false;
-            $("groupView").hidden = true;
-            return;
+        // Sorted standings, ready for the Figma leaderboard:
+        // [{ rank, id, name, points, cansOwned, isYou }, ...] (rank 1 = most points)
+        function buildStandings(party) {
+            const cans = Object.values(party.trashCans || {});
+            return Object.entries(party.players || {})
+                .map(([id, p]) => ({
+                    id,
+                    name: p.username,
+                    points: p.points || 0,
+                    cansOwned: cans.filter(c => c.owner === id).length,
+                    isYou: id === playerId
+                }))
+                .sort((a, b) => b.points - a.points || b.cansOwned - a.cansOwned)
+                .map((p, i) => ({ rank: i + 1, ...p }));
         }
-        $("joinCard").hidden = true;
-        $("groupView").hidden = false;
-        setStatus("Live");
-        render(party);
-    }, err => setStatus(err.message));
-}
 
-$("joinParty").onclick = async () => {
-    try {
-        const code = await joinParty($("partyCode").value, $("username").value);
-        localStorage.setItem("partyCode", code);
-        connect(code);
-    } catch (e) {
-        setStatus(e.message);
-    }
-};
-
-$("copyCode").onclick = async () => {
-    const code = $("codeText").textContent;
-    try {
-        await navigator.clipboard.writeText(code);
-        setStatus("Invite code copied");
-    } catch {
-        setStatus("Invite code: " + code);
-    }
-};
-
-(async () => {
-    try {
-        playerId = await loginPlayer();
-        const saved = localStorage.getItem("partyCode");
-        if (saved) {
-            connect(saved);
-        } else {
-            setStatus("You're not in a group yet.");
-            $("joinCard").hidden = false;
+        // TODO (Figma): fill #leaderboardSlot with one row per entry in `standings`.
+        function renderLeaderboard(standings) {
+            // intentionally empty for now
         }
-    } catch (e) {
-        setStatus(e.message);
-    }
-})();
-</script>
+
+        function render(party) {
+            const standings = buildStandings(party);
+            const cans = Object.values(party.trashCans || {});
+
+            $("codeText").textContent = $("partyCode").value.toUpperCase() || "------";
+            $("statusPill").textContent = party.status;
+            $("statusPill").classList.toggle("playing", party.status === "playing");
+            $("statPlayers").textContent = standings.length;
+            $("statCans").textContent = cans.length;
+            $("statClaimed").textContent = cans.filter(c => c.owner).length;
+            $("statPoints").textContent = standings.reduce((s, p) => s + p.points, 0);
+            $("hostText").textContent = "Host: " + (party.players?.[party.hostId]?.username || "?");
+
+            renderLeaderboard(standings);
+        }
+
+        function connect(code) {
+            if (unsubscribe) unsubscribe();
+            $("partyCode").value = code;
+            unsubscribe = listenToParty(code, party => {
+                if (!party) {
+                    setStatus("Group not found.");
+                    $("joinCard").hidden = false;
+                    $("groupView").hidden = true;
+                    return;
+                }
+                $("joinCard").hidden = true;
+                $("groupView").hidden = false;
+                setStatus("Live");
+                render(party);
+            }, err => setStatus(err.message));
+        }
+
+        $("joinParty").onclick = async () => {
+            try {
+                const code = await joinParty($("partyCode").value, username);
+                localStorage.setItem("partyCode", code);
+                connect(code);
+            } catch (e) {
+                setStatus(e.message);
+            }
+        };
+
+        $("copyCode").onclick = async () => {
+            const code = $("codeText").textContent;
+            try {
+                await navigator.clipboard.writeText(code);
+                setStatus("Invite code copied");
+            } catch {
+                setStatus("Invite code: " + code);
+            }
+        };
+
+        (async () => {
+            try {
+                playerId = await loginPlayer();
+                const saved = localStorage.getItem("partyCode");
+                if (saved) {
+                    connect(saved);
+                } else {
+                    setStatus("You're not in a group yet.");
+                    $("joinCard").hidden = false;
+                }
+            } catch (e) {
+                setStatus(e.message);
+            }
+        })();
+    </script>
 </body>
 </html>
