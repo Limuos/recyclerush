@@ -17,7 +17,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .view{position:fixed;inset:0 0 calc(72px + env(safe-area-inset-bottom)) 0;display:none}
 .view.on{display:block}
 #map{position:absolute;inset:0;background:#0e1822}
-.nokey{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:32px;gap:8px;color:var(--mute);background:#0e1822;background-image:linear-gradient(#142231 1px,transparent 1px),linear-gradient(90deg,#142231 1px,transparent 1px);background-size:40px 40px}
 .top{position:absolute;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:rgba(11,13,16,.88);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px);z-index:2}
 .top small{color:var(--dim);text-transform:uppercase;font-size:10px;letter-spacing:.08em;display:block}
 .top b{font-weight:500}
@@ -91,7 +90,6 @@ nav .mid{color:var(--dim)}
 
 <script>
 /* ---------- CONFIG ---------- */
-const MAPS_KEY = "";          // Google Maps JavaScript API key (restrict it to your domain)
 const API_BASE = "";          // your ESP32 backend, e.g. https://api.example.com. Empty = simulated sensor
 const RATE_PER_CAN_WEEK = 0.50; // transit credit ($) earned per owned can per week (assumption, tune it)
 const ME = "you", FRIENDS = ["maya_k","dev.s"];
@@ -122,30 +120,36 @@ function go(tab){
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 
-/* ---------- MAP ---------- */
-const MAP_STYLE=[{elementType:"geometry",stylers:[{color:"#1c2733"}]},{elementType:"labels.text.fill",stylers:[{color:"#a3b4c6"}]},{elementType:"labels.text.stroke",stylers:[{color:"#0f161d"}]},{elementType:"labels.icon",stylers:[{visibility:"off"}]},{featureType:"water",elementType:"geometry",stylers:[{color:"#16578a"}]},{featureType:"road",elementType:"geometry",stylers:[{color:"#364a60"}]},{featureType:"road.arterial",elementType:"geometry",stylers:[{color:"#5a4d34"}]},{featureType:"road.highway",elementType:"geometry",stylers:[{color:"#8a6a30"}]},{featureType:"poi",stylers:[{visibility:"off"}]},{featureType:"poi.park",stylers:[{visibility:"on"}]},{featureType:"poi.park",elementType:"geometry",stylers:[{color:"#1f5a40"}]},{featureType:"landscape.man_made",elementType:"geometry",stylers:[{color:"#26364a"}]},{featureType:"transit",stylers:[{visibility:"off"}]}];
-let map, markers={};
-function pinIcon(c){const k=kind(c);return{path:google.maps.SymbolPath.CIRCLE,scale:c.id===st.sel?10:5,fillColor:k==="mine"?"#10B981":k==="friend"?"#E6E9ED":k==="rival"?"#6B7280":"#0B0D10",fillOpacity:1,strokeColor:k==="free"?"#E6E9ED":"#0B0D10",strokeWeight:k==="free"?1.5:2}}
-window.initMap=()=>{
-  map=new google.maps.Map($("#map"),{center:{lat:43.4478,lng:-79.6715},zoom:15,disableDefaultUI:true,styles:MAP_STYLE,gestureHandling:"greedy",clickableIcons:false});
-  syncMarkers();
-};
-if(MAPS_KEY){const s=document.createElement("script");s.src=`https://maps.googleapis.com/maps/api/js?key=${MAPS_KEY}&callback=initMap`;s.async=true;document.head.appendChild(s)}
-else loadLeaflet();
-function select(id){const prev=st.sel;st.sel=id;renderSheet();refreshMarkers([prev,id].filter(Boolean));if(map){const c=cans.find(x=>x.id===id);map.panTo({lat:c.lat,lng:c.lng})}else if(lmap){const c=cans.find(x=>x.id===id);lmap.panTo([c.lat,c.lng])}}
-function refreshMarkers(ids){const l=ids?cans.filter(c=>ids.includes(c.id)):cans;if(map)l.forEach(c=>markers[c.id]&&markers[c.id].setIcon(pinIcon(c)));if(lmap)l.forEach(c=>lmk[c.id]&&lmk[c.id].setStyle(lStyle(c)))}
-function syncMarkers(){
-  if(map)cans.forEach(c=>{if(!markers[c.id]){markers[c.id]=new google.maps.Marker({map,position:{lat:c.lat,lng:c.lng},icon:pinIcon(c)});markers[c.id].addListener("click",()=>select(c.id))}});
-  if(lmap)cans.forEach(c=>{if(!lmk[c.id])lmk[c.id]=L.circleMarker([c.lat,c.lng],lStyle(c)).addTo(lmap).on("click",()=>select(c.id))});
+/* ---------- MAP (Leaflet / OpenStreetMap Fallback) ---------- */
+let lmap, lmk={};
+function lStyle(c){
+  const k=kind(c);
+  return {
+    radius: c.id===st.sel?10:5,
+    fillColor: k==="mine"?"#10B981":k==="friend"?"#E6E9ED":k==="rival"?"#6B7280":"#0B0D10",
+    fillOpacity: 1,
+    color: k==="free"?"#E6E9ED":"#0B0D10",
+    weight: k==="free"?1.5:2
+  };
 }
-/* No-key fallback: OpenStreetMap tiles via Leaflet, tinted with a CSS filter. Pan/zoom over all of Oakville. */
-let lmap,lmk={};
-function lStyle(c){const k=kind(c);return{radius:c.id===st.sel?10:5,fillColor:k==="mine"?"#10B981":k==="friend"?"#E6E9ED":k==="rival"?"#6B7280":"#0B0D10",fillOpacity:1,color:k==="free"?"#E6E9ED":"#0B0D10",weight:k==="free"?1.5:2}}
-function loadLeaflet(){const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=()=>{
+function select(id){
+  const prev=st.sel; st.sel=id; renderSheet(); refreshMarkers([prev,id].filter(Boolean));
+  if(lmap){ const c=cans.find(x=>x.id===id); if(c) lmap.panTo([c.lat,c.lng]); }
+}
+function refreshMarkers(ids){
+  const l=ids?cans.filter(c=>ids.includes(c.id)):cans;
+  if(lmap) l.forEach(c=>lmk[c.id]&&lmk[c.id].setStyle(lStyle(c)));
+}
+function syncMarkers(){
+  if(lmap) cans.forEach(c=>{ if(!lmk[c.id]) lmk[c.id]=L.circleMarker([c.lat,c.lng],lStyle(c)).addTo(lmap).on("click",()=>select(c.id)); });
+}
+
+function initLeafletMap(){
   lmap=L.map("map",{zoomControl:false,minZoom:11,maxZoom:19,renderer:L.canvas({tolerance:10})}).setView([43.45,-79.69],13);
   L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19,attribution:"&copy; OpenStreetMap contributors &copy; CARTO"}).addTo(lmap);
-  syncMarkers();};
-  document.head.appendChild(s)}
+  syncMarkers();
+}
+
 function renderSheet(){
   const c=cans.find(x=>x.id===st.sel),k=kind(c),sh=$("#sheet");
   if(!c){sh.classList.remove("on");return}
@@ -202,7 +206,6 @@ async function activate(c){
   }
   $("#aOk").onclick=()=>{a.classList.remove("on");$("#ret").classList.remove("hit");busy=false};
 }
-// Replace with a real call: your backend compares the ESP32 ultrasonic reading before/after the scan.
 async function verifyDeposit(id,timeoutMs){
   if(API_BASE){try{const r=await fetch(`${API_BASE}/cans/${id}/deposit?wait=${timeoutMs}`);const j=await r.json();return j.grams||0}catch(e){return 0}}
   await new Promise(r=>setTimeout(r,4000));return 60+Math.floor(Math.random()*180);
@@ -217,14 +220,12 @@ function renderAcct(){
   ${mine.length?mine.map(c=>`<div class="owned"><div style="flex:1"><div>${c.name}</div><div style="color:var(--dim);font-size:11px">${c.id} · ${c.kg.toFixed(1)} kg deposited</div><div class="bar"><i style="width:${c.hp}%"></i></div></div><b>${c.hp}</b></div>`).join(""):`<div style="color:var(--dim);padding:16px 0">You hold no cans yet. Scan one to claim it.</div>`}`;
 }
 
-/* ---------- TRASH CAN LOCATIONS ----------
-   Real OpenStreetMap data via Overpass: mapped waste baskets, bus stops, 3 spots per park,
-   and one can per street/pedestrian block (offset onto the sidewalk). Cached after first load. */
+/* ---------- TRASH CAN LOCATIONS (OSM) ---------- */
 const have=new Set(cans.map(c=>c.id));
 const hash=s=>{let x=7;for(const ch of s)x=(x*31+ch.charCodeAt(0))>>>0;return x%100};
 function addCan(id,lat,lng){
   if(have.has(id))return;have.add(id);
-  const r=hash(id),owner=r<5?ME:r<12?FRIENDS[r%2]:r<28?["rival_crew","jordan.l"][r%2]:null; // demo ownership
+  const r=hash(id),owner=r<5?ME:r<12?FRIENDS[r%2]:r<28?["rival_crew","jordan.l"][r%2]:null;
   cans.push({id,name:"Trash can",lat,lng,owner,hp:owner?25+hash(id+"x")%70:0,kg:0});
 }
 async function loadCans(){
@@ -250,7 +251,8 @@ async function loadCans(){
   list.forEach(([id,la,ln])=>addCan("TC-"+id,la,ln));
   syncMarkers();topbar();toast(cans.length+" trash cans loaded");
 }
-topbar();renderAcct();loadCans();
+
+topbar(); renderAcct(); initLeafletMap(); loadCans();
 </script>
 </body>
 </html>
